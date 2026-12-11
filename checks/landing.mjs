@@ -39,6 +39,10 @@ try {
     await page.getByRole("button", { name: "Try the demo" }).waitFor();
     await page.getByRole("tab", { name: "Create account" }).waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), name + ": no sideways overflow");
+    // On a computer the demo button sits beside the story, in the first screen; on a phone it fits the width.
+    const demoBox = await page.getByRole("button", { name: "Try the demo" }).boundingBox();
+    if (name === "desktop") assert.ok(demoBox.x > viewport.width / 2 && demoBox.y + demoBox.height <= viewport.height, name + ": demo button in view");
+    else assert.ok(demoBox.x >= 0 && demoBox.x + demoBox.width <= viewport.width, name + ": demo button fits a phone");
     await page.screenshot({ path: dir + "/landing.png" });
     await page.screenshot({ path: dir + "/landing-full.png", fullPage: true });
 
