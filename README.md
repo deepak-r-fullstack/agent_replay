@@ -6,6 +6,16 @@ Live demo: https://agentreplay.sritaraksolutions.in (press **Try the demo**, no 
 
 ![The runs list in the demo](docs/screenshots/runs.png)
 
+## Why this exists
+
+AI agents fail quietly. A support bot can look up the wrong order, refund the wrong amount and send a polite email, and nothing crashes. When that happens a team needs three things:
+
+- **See what happened:** every AI call and tool call, in order, with what went in and what came out.
+- **Try a fix safely:** change one step and ask the AI again, without running the refund or the email a second time.
+- **Make sure it never comes back:** keep the failed run as a test, and run every test after changing the prompt or the model.
+
+AgentReplay does those three things, and leaves undoing what the agent did to [AgentGuard](https://github.com/deepak-r-fullstack/agentguard).
+
 ## The story the demo tells
 
 A support bot is asked for a refund for order 1042 (₹2,400). It looks up the wrong order (1041, ₹1,800), refunds that, and emails the customer. Nothing crashed, so nothing looked wrong.
@@ -65,6 +75,37 @@ The compare screen then lists these steps under **Undo the original actions**, e
 
 The demo's wrong refund links to a fixed action id in AgentGuard's demo. AgentGuard's demo needs one small addition for that link to open something: see [`docs/agentguard-demo-link.md`](docs/agentguard-demo-link.md).
 
+## How it works
+
+```mermaid
+flowchart LR
+    App[Your app or agent] -->|"@sritarak/agentreplay SDK: batched, in the background"| I[POST /api/ingest<br/>SDK key, rate limits, storage limits]
+    I -->|secrets hidden again| DB[(MongoDB<br/>runs and steps, per workspace)]
+    W[Website<br/>React + Vite] -->|signed-in person| API[Runs, forks, tests API]
+    API --> DB
+    API -->|fork: AI steps only| LLM[AI model<br/>scripted demo model, OpenAI, Anthropic or Ollama]
+    API -.->|links only, never calls it| AG[AgentGuard action]
+```
+
+1. **Record.** Your app calls the SDK (`startRun`, `trace`, `step`, or the OpenAI and Anthropic wrappers). Steps go into a small queue and are sent in batches to `POST /api/ingest` with the app's SDK key. The SDK hides secrets first, and the server hides them again.
+2. **Replay.** The website shows each run as a timeline. Every step has a type (`llm`, `tool`, `retrieval` or `custom`), its input and output, the model, tokens, cost and time.
+3. **Fork.** Pick a step and change what the AI is asked or which model it uses, or type what a tool should have returned. Steps before it are copied. AI steps from there on are asked again. Tool, lookup and custom steps **never run**: their recorded result is reused, or the result you typed is used. A later step that quotes an earlier answer word for word gets the new answer.
+4. **Compare.** The original and the fork side by side, with the changed words marked, and the AgentGuard actions the original run caused.
+5. **Test.** Save a run's answer as a test with simple checks: `contains`, `not_contains`, `equals`, `max_cost` and `max_ms`. **Run all tests** asks the AI again for each one and says what got better, stayed the same or got worse.
+
+## Key decisions
+
+| Decision | Choice | Why |
+| --- | --- | --- |
+| What a fork may run | Only AI steps are asked again; tools, lookups and custom steps are never run | A fork must be safe to press. Replaying a refund tool would refund again. |
+| Undo | Not here. Steps link to the matching AgentGuard action | Undo belongs where the action was approved and audited, behind AgentGuard's own permissions. |
+| SDK behaviour | Background batches, 3-second timeout, pause after 3 failures, no exceptions, no dependencies | Recording must never slow down or break the app it records. |
+| Secrets | Hidden in the SDK before sending, and again on the server | A recording tool is a tempting place for keys and card numbers to pile up. |
+| SDK keys | Shown once; only a SHA-256 hash is stored | A database leak does not leak keys. |
+| Cost of forks and tests | The demo always uses a free scripted model; paid providers only with allowed models, capped answers, time limits and daily limits per workspace | Anyone can press Fork in the demo, so nobody can run up a bill. |
+| Storage | Limits per workspace per day and in total, plus one limit across everyone | The free Atlas cluster is shared with AgentGuard, so one workspace cannot fill it. |
+| Who can do what | Owner, developer and viewer roles; every query is scoped to the signed-in workspace | Viewers can look; only owners and developers connect apps, fork and edit tests. |
+
 ## What is in the repo
 
 ```
@@ -114,13 +155,41 @@ Good to know:
 - Storage is limited: 20 MB a day and 100 MB in total per workspace (5 MB a day for the demo) and **250 MB across everyone**, because the free Atlas cluster is shared with AgentGuard. Each run counts 1 KB on top of its steps. Counted bytes are a little less than what Atlas really uses (indexes and overhead), so the limits keep a safe margin. A daily clean-up works out each total again from the real data.
 - Using a paid AI model later is optional: set `LLM_PROVIDER`, `LLM_MODEL`, `LLM_API_KEY` and `LLM_ALLOWED_MODELS` in Render. The demo workspace always keeps using the free scripted model.
 
-## Checks
+## Tests and checks
 
 ```bash
 npm run typecheck   # SDK, server and client
 npm test            # server tests use an in-memory MongoDB (downloaded on first run)
 npm run build
 ```
+
+GitHub Actions runs all three on every push and pull request. The tests cover:
+
+- **SDK:** sending in the background in batches of at most 500 steps, never waiting on the network, the pause after repeated failures, never throwing, secret hiding, and the OpenAI and Anthropic wrappers returning the very same result or error (`sdk/tests`).
+- **Recording:** SDK key checks (missing, unknown or switched-off keys, and a sign-in token used in place of a key), runs arriving ordered and masked, storage limits per workspace and across everyone (`ingest`, `sdkIngest`, `storageLimit`, `globalLimit`, `storageCleanup`).
+- **Forks:** only AI steps are asked again, which edits are allowed, word-for-word replacement in later steps, time limits, and daily limits that repeated timeouts cannot get around, because a fork that reached a paid provider still counts (`fork`, `forkText`, `forkCosts`, `llmCosts`).
+- **Tests and suites:** every check type, better, same or worse against the last run, and the daily limits (`checks`, `testsAndSuites`).
+- **Workspaces and keys:** a team sees only its own apps and runs, another team cannot rotate or revoke your key, and the shared demo is protected (`apps`, `auth`, `runs`, `demoProtection`).
+- **Links to AgentGuard:** link rules, and the guided demo app (`externalRef`, `agentGuardDemoLink`).
+
+## Security notes
+
+- Passwords are hashed with bcrypt, and signing in takes as long for an unknown email as for a wrong password.
+- Sign-in, sign-up, ingest, forks and test runs each have their own rate limits.
+- SDK keys start with `ar_` so secret scanners can spot them, are shown once and stored only as a hash. A key can be rotated or revoked.
+- API keys, bearer tokens, passwords, emails and card numbers are hidden before a step is stored. Every piece of text is cut at 32 KB.
+- Links to other systems must be `https://`, at most 500 characters, and carry no password or key. A link that breaks the rules is dropped and the step is still recorded.
+- AgentReplay never calls AgentGuard. It only shows a link, so undo stays behind AgentGuard's permissions and audit trail.
+
+## Known limitations (and what I would do next)
+
+- **Streaming AI calls are not recorded** by the OpenAI and Anthropic wrappers yet. Next: record the joined stream when it ends.
+- **A fork cannot show what a tool would really return** for a changed input, because tools never run. You can type the result yourself. Next: let an app register a safe, read-only "dry run" for a tool.
+- **Answers are passed on only word for word.** A later step gets the fork's new answer only when it quoted the old answer exactly (8 characters or more).
+- **Checks are simple word, cost and time checks.** There is no AI judge for open-ended answers yet.
+- **Runs up to 1,000 steps**, 32 KB of text per step, and the storage limits above, because it runs on free hosting.
+- **Free hosting:** the first visit after a quiet spell takes about a minute, and the shared demo resets every hour.
+
 
 ## License
 
