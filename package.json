@@ -14,10 +14,12 @@
     "dev": "concurrently -n server,client -c blue,magenta \"npm run dev -w server\" \"npm run dev -w client\"",
     "test": "npm test -w sdk && npm test -w server",
     "typecheck": "npm run typecheck -w sdk && npm run typecheck -w server && npm run typecheck -w client",
-    "build": "npm run build -w sdk && npm run build -w server && npm run build -w client"
+    "build": "npm run build -w sdk && npm run build -w server && npm run build -w client",
+    "check:landing": "npm run build -w client && node checks/landing.mjs"
   },
   "devDependencies": {
-    "concurrently": "^9.2.5"
+    "concurrently": "^9.2.5",
+    "playwright": "^1.66.0"
   },
   "engines": {
     "node": ">=20"

@@ -21,3 +21,15 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+
+      - name: Install browser for the landing page check
+        run: npx playwright install --with-deps chromium
+      - name: Check the landing page on desktop and phone
+        run: node checks/landing.mjs
+      # Kept on every run, so the landing page can be looked at on desktop and phone.
+      - name: Save browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: landing-screenshots
+          path: checks/screenshots/
