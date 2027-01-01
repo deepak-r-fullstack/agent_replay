@@ -19,6 +19,8 @@ const stepSchema = new Schema({
   origin: { type: String, enum: STEP_ORIGINS, default: "recorded" },
   // A short plain-words note about this step, for example that a fork used a different AI model than the one asked for.
   note: { type: String, default: "" },
+  // The OpenTelemetry span this step came from, so a span that is sent twice is saved once. Not set for the SDK's own steps.
+  spanId: { type: String },
   // A link to a record in another system, for example the AgentGuard action this step caused.
   externalRef: {
     type: new Schema({ system: { type: String, required: true }, id: { type: String, required: true }, url: { type: String, required: true } }, { _id: false }),

@@ -11,6 +11,7 @@ export const queryKeys = {
   apps: ["apps"] as const,
   runs: (filters: RunFilters, page: number) => ["runs", filters, page] as const,
   run: (id: string) => ["run", id] as const,
+  findings: (id: string) => ["findings", id] as const,
   step: (id: string, index: number) => ["step", id, index] as const,
   comparison: (id: string) => ["comparison", id] as const,
   tests: ["tests"] as const,
@@ -72,6 +73,11 @@ export function useRun(id: string) {
     // Only a run that is still going needs to keep refreshing.
     refetchInterval: (query) => (query.state.data?.run.displayStatus === "running" ? LIVE_REFRESH_MS : false),
   });
+}
+
+// Only asked for once the run has finished: half a run would look like it has mistakes.
+export function useFindings(id: string, enabled: boolean) {
+  return useQuery({ queryKey: queryKeys.findings(id), queryFn: () => runService.findings(id).then((response) => response.data), enabled });
 }
 
 // Steps never change once saved, so each one is fetched once.

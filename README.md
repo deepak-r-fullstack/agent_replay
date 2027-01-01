@@ -1,6 +1,6 @@
 # AgentReplay
 
-Record every step of an AI run, replay it on a timeline, fork any step with a changed prompt or model, and save a failed run as a test in one click.
+Record every step of an AI run, see where it went wrong even when nothing failed, fork any step with a changed prompt or model, and save a failed run as a test in one click.
 
 Live demo: https://agentreplay.sritaraksolutions.in (press **Try the demo**, no sign-up). Sister project of [AgentGuard](https://github.com/deepak-r-fullstack/agentguard), which keeps AI agents on a leash and lets you undo what they did.
 
@@ -8,29 +8,31 @@ Live demo: https://agentreplay.sritaraksolutions.in (press **Try the demo**, no 
 
 ## Why this exists
 
-AI agents fail quietly. A support bot can look up the wrong order, refund the wrong amount and send a polite email, and nothing crashes. When that happens a team needs three things:
+AI agents fail quietly. A support bot can look up the wrong order, refund the wrong amount and send a polite email, and nothing crashes. When that happens a team needs four things:
 
 - **See what happened:** every AI call and tool call, in order, with what went in and what came out.
+- **Find the quiet mistake:** each run is checked for things that do not add up, such as asking about one order and getting another.
 - **Try a fix safely:** change one step and ask the AI again, without running the refund or the email a second time.
 - **Make sure it never comes back:** keep the failed run as a test, and run every test after changing the prompt or the model.
 
-AgentReplay does those three things, and leaves undoing what the agent did to [AgentGuard](https://github.com/deepak-r-fullstack/agentguard).
+AgentReplay does those things, and leaves undoing what the agent did to [AgentGuard](https://github.com/deepak-r-fullstack/agentguard).
 
 ## The story the demo tells
 
 A support bot is asked for a refund for order 1042 (₹2,400). It looks up the wrong order (1041, ₹1,800), refunds that, and emails the customer. Nothing crashed, so nothing looked wrong.
 
-1. **Replay** shows each step. The lookup returned order 1041, so every step after it is wrong.
+1. **Replay** shows each step. The run is marked **Worth checking**, and a card says why: "It asked about order 1042, but got order 1041", and that steps 2, 3 and 4 carried the mistake on.
 2. **Fork** that step with the right order data. Only the AI step is asked again. Tools are simulated, so nothing real happens.
 3. **Compare** the original and the fork side by side. The wrong amount is marked.
 4. **Save as test** keeps the fixed answer as a check ("must mention ₹2,400, must not mention ₹1,800").
 5. **Undo** the wrong refund in [AgentGuard](https://agentguard.sritaraksolutions.in). AgentReplay never undoes anything itself; it only links to the matching action.
 
+![The card that points at the wrong lookup](docs/screenshots/hidden-mistake.png)
 ![Replaying the wrong refund step](docs/screenshots/replay-wrong-refund.png)
 ![The original and the fork, side by side](docs/screenshots/fork-compare.png)
 ![Saved tests, all passing](docs/screenshots/tests.png)
 
-> These screenshots are the real website screens filled with the demo story's data. They were taken on a computer with no database, so a stand-in answered the website's requests. Retake them on the live site when you like.
+> The picture with the "Worth checking" card is from the running app in demo mode. The others are the real website screens filled with the demo story's data, taken before the "Worth checking" card was added. They were taken on a computer with no database, so a stand-in answered the website's requests. Retake them on the live site when you like.
 
 ## A 3-minute demo script
 
@@ -38,7 +40,7 @@ A support bot is asked for a refund for order 1042 (₹2,400). It looks up the w
 | --- | --- | --- |
 | 0:00 | "AI agents make quiet mistakes. Here is one." | Open the site, press **Try the demo**. Point at the blue note: the demo resets every hour. |
 | 0:25 | "Every job the bot did is recorded." | On **Runs**, open **Refund request, order 1042**. |
-| 0:50 | "Step 1 looked up order 1041, but the customer asked about 1042." | Click step 1 (**find_order**), then step 2 (**draft_answer**). Show the question the AI was given. |
+| 0:50 | "Step 1 looked up order 1041, but the customer asked about 1042." | Read the **Worth checking** card, press **Show step 1**, then click step 2 (**draft_answer**). Show the question the AI was given. |
 | 1:20 | "I can fix that one step and try again, safely." | Click **Fork from this step**, change the order data to 1042 and ₹2,400, press **Start the fork**. |
 | 1:50 | "Only the AI was asked again. The refund tool did not run." | On the compare screen, show the green "Tools are simulated" note and the marked words (1,800 turned into 2,400). |
 | 2:15 | "And I never want this to break again." | Press **Save as test**, choose the two suggested checks, save. |
@@ -75,12 +77,50 @@ The compare screen then lists these steps under **Undo the original actions**, e
 
 The demo's wrong refund links to a fixed action id in AgentGuard's demo. AgentGuard's demo needs one small addition for that link to open something: see [`docs/agentguard-demo-link.md`](docs/agentguard-demo-link.md).
 
+## Finding mistakes that did not fail
+
+When a run arrives, and when a fork is made, AgentReplay looks at its first 200 steps with plain rules. No AI is asked, so the same run always gets the same answer and it costs nothing.
+
+| It looks for | Example |
+| --- | --- |
+| The wrong record | Asked about order 1042, the lookup returned order 1041. It also lists the later steps that used 1041. |
+| An error reported as a success | A tool "worked", but its answer says `"success": false` or carries an error |
+| A failure nobody dealt with | A step failed and the run still ended as done |
+| A cut-off or broken answer | The AI answered with JSON that cannot be read |
+| A number from nowhere | The AI's answer has an amount that is not in anything it was given |
+| A lookup that found nothing | The next AI step answered anyway |
+| The same call again and again | A tool called repeatedly with the same input (an agent going round in circles) |
+| One very slow step | Shown as a note, not as a mistake |
+
+The list has a **Worth checking** filter. From the card you can open the step, or try a fix from the first AI step that used the wrong information.
+
+These are rules, so they can miss a mistake and can point at something that is fine. The screen says so, and a run's own status is never changed.
+
+## Record from Python, LangGraph or anything with OpenTelemetry
+
+[OpenTelemetry](https://opentelemetry.io) is the common standard programs use to report what they do. AgentReplay accepts its traces directly, so an app that already uses it needs settings, not new code:
+
+```bash
+OTEL_EXPORTER_OTLP_ENDPOINT=https://agentreplay.sritaraksolutions.in/api/ingest/otlp
+OTEL_EXPORTER_OTLP_HEADERS=x-api-key=ar_your_key
+OTEL_METRICS_EXPORTER=none
+OTEL_LOGS_EXPORTER=none
+```
+
+- One trace becomes one run. AI calls, tools and lookups become steps; web requests and other plumbing are left out.
+- Both ways of sending are read: JSON and protobuf (the compact form Python uses by default). gRPC is not.
+- It understands the OpenTelemetry names for AI calls (`gen_ai.*`), OpenInference (used for LangGraph and LangChain) and the Vercel AI SDK.
+- Secrets are hidden and storage limits apply, exactly as for the SDK.
+
+The tests replay two recordings made by the real libraries: a LangGraph agent in Python (protobuf) and the Vercel AI SDK in JavaScript (JSON). Both used stand-in AI models, because no AI key was needed for this. See `server/tests/otlp.test.ts`.
+
 ## How it works
 
 ```mermaid
 flowchart LR
     App[Your app or agent] -->|"@sritarak/agentreplay SDK: batched, in the background"| I[POST /api/ingest<br/>SDK key, rate limits, storage limits]
-    I -->|secrets hidden again| DB[(MongoDB<br/>runs and steps, per workspace)]
+    O[Python, LangGraph, Vercel AI SDK...] -->|OpenTelemetry traces| I
+    I -->|secrets hidden again, run checked for hidden mistakes| DB[(MongoDB<br/>runs and steps, per workspace)]
     W[Website<br/>React + Vite] -->|signed-in person| API[Runs, forks, tests API]
     API --> DB
     API -->|fork: AI steps only| LLM[AI model<br/>scripted demo model, OpenAI, Anthropic or Ollama]
@@ -99,6 +139,8 @@ flowchart LR
 | --- | --- | --- |
 | What a fork may run | Only AI steps are asked again; tools, lookups and custom steps are never run | A fork must be safe to press. Replaying a refund tool would refund again. |
 | Undo | Not here. Steps link to the matching AgentGuard action | Undo belongs where the action was approved and audited, behind AgentGuard's own permissions. |
+| Finding hidden mistakes | Plain rules in code, not an AI judge | The same run always gets the same answer, it is free, and the card can say exactly which two values did not match. |
+| Other languages | Accept OpenTelemetry, rather than write an SDK for each | One standard already covers Python, LangGraph, LangChain and the Vercel AI SDK. |
 | SDK behaviour | Background batches, 3-second timeout, pause after 3 failures, no exceptions, no dependencies | Recording must never slow down or break the app it records. |
 | Secrets | Hidden in the SDK before sending, and again on the server | A recording tool is a tempting place for keys and card numbers to pile up. |
 | SDK keys | Shown once; only a SHA-256 hash is stored | A database leak does not leak keys. |
@@ -163,7 +205,10 @@ npm test            # server tests use an in-memory MongoDB (downloaded on first
 npm run build
 ```
 
-GitHub Actions runs all three on every push and pull request. The tests cover:
+There are 560 automated tests: 484 for the server and 76 for the SDK. GitHub Actions runs all three commands on every push and pull request, and two browser checks on desktop and phone width: the landing page, and `npm run check:hidden-mistakes`, which opens the demo, finds the wrong order, tries a fix, and then sends a LangGraph recording in over OpenTelemetry. The tests cover:
+
+- **Hidden mistakes:** each rule, with runs that should be marked and runs that should not (`findings`).
+- **OpenTelemetry:** recordings from the real libraries, runs arriving in pieces, the same step sent twice, secrets, keys and broken input (`otlp`).
 
 - **SDK:** sending in the background in batches of at most 500 steps, never waiting on the network, the pause after repeated failures, never throwing, secret hiding, and the OpenAI and Anthropic wrappers returning the very same result or error (`sdk/tests`).
 - **Recording:** SDK key checks (missing, unknown or switched-off keys, and a sign-in token used in place of a key), runs arriving ordered and masked, storage limits per workspace and across everyone (`ingest`, `sdkIngest`, `storageLimit`, `globalLimit`, `storageCleanup`).
@@ -187,6 +232,8 @@ GitHub Actions runs all three on every push and pull request. The tests cover:
 - **A fork cannot show what a tool would really return** for a changed input, because tools never run. You can type the result yourself. Next: let an app register a safe, read-only "dry run" for a tool.
 - **Answers are passed on only word for word.** A later step gets the fork's new answer only when it quoted the old answer exactly (8 characters or more).
 - **Checks are simple word, cost and time checks.** There is no AI judge for open-ended answers yet.
+- **Hidden-mistake rules are only rules.** They compare ids, numbers and errors. They cannot tell that a well-worded answer is wrong.
+- **OpenTelemetry runs are shown in the order they arrive.** Programs send a long run in pieces, and a piece sent late is added at the end. Cost shows as a dash unless the program sends it.
 - **Runs up to 1,000 steps**, 32 KB of text per step, and the storage limits above, because it runs on free hosting.
 - **Free hosting:** the first visit after a quiet spell takes about a minute, and the shared demo resets every hour.
 

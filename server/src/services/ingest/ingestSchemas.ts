@@ -74,5 +74,6 @@ export const ingestBatchSchema = z
   .refine((batch) => batch.runs.length > 0 || batch.steps.length > 0, { message: "Send at least one run or step." });
 
 export type IngestRun = z.infer<typeof ingestRunSchema>;
-export type IngestStep = z.infer<typeof ingestStepSchema>;
-export type IngestBatch = z.infer<typeof ingestBatchSchema>;
+// spanId is set only by the OpenTelemetry door (services/otlp); the SDK cannot send it.
+export type IngestStep = z.infer<typeof ingestStepSchema> & { spanId?: string };
+export type IngestBatch = { runs: IngestRun[]; steps: IngestStep[] };

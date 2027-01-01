@@ -29,9 +29,11 @@ export interface StepOutline {
 
 export const STEP_OUTLINE_PROJECTION = { _id: 0, index: 1, type: 1, name: 1, model: 1, tokens: 1, costUsd: 1, durationMs: 1, startedAt: 1, origin: { $ifNull: ["$origin", "recorded"] }, note: { $ifNull: ["$note", ""] }, failed: { $ne: ["$error", ""] } };
 
+export const TO_CHECK = "check";
+
 export interface RunListFilters {
   externalId?: string;
-  status?: DisplayStatus;
+  status?: DisplayStatus | typeof TO_CHECK; // "check": runs with possible mistakes, whatever their status
   appId?: string;
   q?: string;
   from?: string; // "2026-10-31", inclusive, UTC
@@ -69,6 +71,7 @@ export function buildRunFilter(workspaceId: Types.ObjectId, filters: RunListFilt
   if (filters.status === "ok" || filters.status === "failed") conditions.push({ status: filters.status });
   if (filters.status === "running") conditions.push({ status: "running", $or: activeSince(cutoff) });
   if (filters.status === "unfinished") conditions.push({ status: "running", $or: quietSince(cutoff) });
+  if (filters.status === TO_CHECK) conditions.push({ problemCount: { $gt: 0 } });
   if (filters.externalId) conditions.push({ externalId: filters.externalId });
   if (filters.appId) conditions.push({ appId: new Types.ObjectId(filters.appId) });
   if (filters.q) {
@@ -96,6 +99,7 @@ export function toRunSummary(run: LeanRun, appNames: Map<string, string>, now: D
     costUsd: run.costUsd,
     durationMs: run.durationMs,
     stepCount: run.stepCount,
+    problemCount: run.problemCount ?? 0,
     tags: run.tags,
     appId: String(run.appId),
     appName: appNames.get(String(run.appId)) ?? "",

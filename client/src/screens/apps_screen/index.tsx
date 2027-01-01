@@ -32,6 +32,12 @@ const NewKeyCard = ({ app, onDone }: { app: AppWithKey; onDone: () => void }) =>
     'run.step({ name: "hello", input: "Hi", output: "Hello!" });',
     "run.end();",
   ].join("\n");
+  const openTelemetry = [
+    `OTEL_EXPORTER_OTLP_ENDPOINT=${window.location.origin}/api/ingest/otlp`,
+    `OTEL_EXPORTER_OTLP_HEADERS=x-api-key=${app.apiKey}`,
+    "OTEL_METRICS_EXPORTER=none",
+    "OTEL_LOGS_EXPORTER=none",
+  ].join("\n");
   return (
     <section className="mb-6 rounded-lg border border-done/30 bg-done-tint p-5" aria-live="polite">
       <h2 className="flex items-center gap-2 text-lg font-semibold">
@@ -41,11 +47,23 @@ const NewKeyCard = ({ app, onDone }: { app: AppWithKey; onDone: () => void }) =>
         Copy it now and keep it somewhere safe. <strong>For your safety, we cannot show it again.</strong> If you lose it, make a new one.
       </p>
       <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-start">
-        <code className="block flex-1 overflow-x-auto whitespace-pre rounded-md bg-ink px-3 py-2 text-xs leading-relaxed text-white">{setup}</code>
+        <code className="block min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-md bg-ink px-3 py-2 text-xs leading-relaxed text-white">{setup}</code>
         <DisplayButton icon={<Copy className="h-4 w-4" aria-hidden />} onClick={() => copyText(setup, "Copied. Paste it into your app.")}>
           Copy
         </DisplayButton>
       </div>
+      <details className="mt-4">
+        <summary className="cursor-pointer font-medium">My app is in Python, or already uses OpenTelemetry (LangGraph, Vercel AI SDK...)</summary>
+        <p className="mt-2 text-sm">
+          Then you do not need our package. OpenTelemetry is a standard way for programs to report what they do. Add these settings to your app, and each trace shows up here as a run.
+        </p>
+        <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-start">
+          <code className="block min-w-0 flex-1 overflow-x-auto whitespace-pre rounded-md bg-ink px-3 py-2 text-xs leading-relaxed text-white">{openTelemetry}</code>
+          <DisplayButton icon={<Copy className="h-4 w-4" aria-hidden />} onClick={() => copyText(openTelemetry, "Copied. Add them to your app's settings.")}>
+            Copy
+          </DisplayButton>
+        </div>
+      </details>
       <DisplayButton className="mt-4" variant="primary" onClick={onDone}>
         I have saved it
       </DisplayButton>

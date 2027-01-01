@@ -1,0 +1,622 @@
+{
+    "resourceSpans": [
+        {
+            "resource": {
+                "attributes": [
+                    {
+                        "key": "service.name",
+                        "value": {
+                            "stringValue": "unknown_service:node"
+                        }
+                    },
+                    {
+                        "key": "telemetry.sdk.language",
+                        "value": {
+                            "stringValue": "nodejs"
+                        }
+                    },
+                    {
+                        "key": "telemetry.sdk.name",
+                        "value": {
+                            "stringValue": "opentelemetry"
+                        }
+                    },
+                    {
+                        "key": "telemetry.sdk.version",
+                        "value": {
+                            "stringValue": "2.12.2"
+                        }
+                    }
+                ]
+            },
+            "scopeSpans": [
+                {
+                    "scope": {
+                        "name": "ai"
+                    },
+                    "spans": [
+                        {
+                            "traceId": "ade5075e1bbc6b5149863fffaea2d9f9",
+                            "spanId": "0b8d0dd9955e3660",
+                            "parentSpanId": "1c65ff7c1ea7b6bf",
+                            "name": "ai.generateText.doGenerate",
+                            "kind": 1,
+                            "startTimeUnixNano": "1798816343615000000",
+                            "endTimeUnixNano": "1798816343615940809",
+                            "attributes": [
+                                {
+                                    "key": "operation.name",
+                                    "value": {
+                                        "stringValue": "ai.generateText.doGenerate order-helper"
+                                    }
+                                },
+                                {
+                                    "key": "resource.name",
+                                    "value": {
+                                        "stringValue": "order-helper"
+                                    }
+                                },
+                                {
+                                    "key": "ai.operationId",
+                                    "value": {
+                                        "stringValue": "ai.generateText.doGenerate"
+                                    }
+                                },
+                                {
+                                    "key": "ai.telemetry.functionId",
+                                    "value": {
+                                        "stringValue": "order-helper"
+                                    }
+                                },
+                                {
+                                    "key": "ai.model.provider",
+                                    "value": {
+                                        "stringValue": "mock-provider"
+                                    }
+                                },
+                                {
+                                    "key": "ai.model.id",
+                                    "value": {
+                                        "stringValue": "demo-model"
+                                    }
+                                },
+                                {
+                                    "key": "ai.settings.maxRetries",
+                                    "value": {
+                                        "intValue": 2
+                                    }
+                                },
+                                {
+                                    "key": "ai.telemetry.metadata.userId",
+                                    "value": {
+                                        "stringValue": "u1"
+                                    }
+                                },
+                                {
+                                    "key": "ai.request.headers.user-agent",
+                                    "value": {
+                                        "stringValue": "ai/6.0.356"
+                                    }
+                                },
+                                {
+                                    "key": "ai.prompt.messages",
+                                    "value": {
+                                        "stringValue": "[{\"role\":\"system\",\"content\":\"Be kind.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"How much is order 1042?\"}]}]"
+                                    }
+                                },
+                                {
+                                    "key": "ai.prompt.tools",
+                                    "value": {
+                                        "arrayValue": {
+                                            "values": [
+                                                {
+                                                    "stringValue": "{\"type\":\"function\",\"name\":\"find_order\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"orderId\":{\"type\":\"string\"}},\"required\":[\"orderId\"],\"additionalProperties\":false}}"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                {
+                                    "key": "ai.prompt.toolChoice",
+                                    "value": {
+                                        "stringValue": "{\"type\":\"auto\"}"
+                                    }
+                                },
+                                {
+                                    "key": "gen_ai.system",
+                                    "value": {
+                                        "stringValue": "mock-provider"
+                                    }
+                                },
+                                {
+                                    "key": "gen_ai.request.model",
+                                    "value": {
+                                        "stringValue": "demo-model"
+                                    }
+                                },
+                                {
+                                    "key": "ai.response.finishReason",
+                                    "value": {
+                                        "stringValue": "tool-calls"
+                                    }
+                                },
+                                {
+                                    "key": "ai.response.toolCalls",
+                                    "value": {
+                                        "stringValue": "[{\"toolCallId\":\"c1\",\"toolName\":\"find_order\",\"input\":\"{\\\"orderId\\\":\\\"1042\\\"}\"}]"
+                                    }
+                                },
+                                {
+                                    "key": "ai.response.id",
+                                    "value": {
+                                        "stringValue": "aitxt-Rdv7WCAqRyzSGc0D7YYfWgiI"
+                                    }
+                                },
+                                {
+                                    "key": "ai.response.model",
+                                    "value": {
+                                        "stringValue": "demo-model"
+                                    }
+                                },
+                                {
+                                    "key": "ai.response.timestamp",
+                                    "value": {
+                                        "stringValue": "2027-01-01T15:12:23.615Z"
+                                    }
+                                },
+                                {
+                                    "key": "ai.usage.inputTokens",
+                                    "value": {
+                                        "intValue": 30
+                                    }
+                                },
+                                {
+                                    "key": "ai.usage.inputTokenDetails.noCacheTokens",
+                                    "value": {
+                                        "intValue": 30
+                                    }
+                                },
+                                {
+                                    "key": "ai.usage.outputTokens",
+                                    "value": {
+                                        "intValue": 9
+                                    }
+                                },
+                                {
+                                    "key": "ai.usage.outputTokenDetails.textTokens",
+                                    "value": {
+                                        "intValue": 9
+                                    }
+                                },
+                                {
+                                    "key": "ai.usage.totalTokens",
+                                    "value": {
+                                        "intValue": 39
+                                    }
+                                },
+                                {
+                                    "key": "gen_ai.response.finish_reasons",
+                                    "value": {
+                                        "arrayValue": {
+                                            "values": [
+                                                {
+                                                    "stringValue": "tool-calls"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                {
+                                    "key": "gen_ai.response.id",
+                                    "value": {
+                                        "stringValue": "aitxt-Rdv7WCAqRyzSGc0D7YYfWgiI"
+                                    }
+                                },
+                                {
+                                    "key": "gen_ai.response.model",
+                                    "value": {
+                                        "stringValue": "demo-model"
+                                    }
+                                },
+                                {
+                                    "key": "gen_ai.usage.input_tokens",
+                                    "value": {
+                                        "intValue": 30
+                                    }
+                                },
+                                {
+                                    "key": "gen_ai.usage.output_tokens",
+                                    "value": {
+                                        "intValue": 9
+                                    }
+                                }
+                            ],
+                            "status": {},
+                            "flags": 257
+                        },
+                        {
+                            "traceId": "ade5075e1bbc6b5149863fffaea2d9f9",
+                            "spanId": "f0102c06a9d82e26",
+                            "parentSpanId": "1c65ff7c1ea7b6bf",
+                            "name": "ai.toolCall",
+                            "kind": 1,
+                            "startTimeUnixNano": "1798816343618000000",
+                            "endTimeUnixNano": "1798816343618422702",
+                            "attributes": [
+                                {
+                                    "key": "operation.name",
+                                    "value": {
+                                        "stringValue": "ai.toolCall order-helper"
+                                    }
+                                },
+                                {
+                                    "key": "resource.name",
+                                    "value": {
+                                        "stringValue": "order-helper"
+                                    }
+                                },
+                                {
+                                    "key": "ai.operationId",
+                                    "value": {
+                                        "stringValue": "ai.toolCall"
+                                    }
+                                },
+                                {
+                                    "key": "ai.telemetry.functionId",
+                                    "value": {
+                                        "stringValue": "order-helper"
+                                    }
+                                },
+                                {
+                                    "key": "ai.telemetry.metadata.userId",
+                                    "value": {
+                                        "stringValue": "u1"
+                                    }
+                                },
+                                {
+                                    "key": "ai.toolCall.name",
+                                    "value": {
+                                        "stringValue": "find_order"
+                                    }
+                                },
+                                {
+                                    "key": "ai.toolCall.id",
+                                    "value": {
+                                        "stringValue": "c1"
+                                    }
+                                },
+                                {
+                                    "key": "ai.toolCall.args",
+                                    "value": {
+                                        "stringValue": "{\"orderId\":\"1042\"}"
+                                    }
+                                },
+                                {
+                                    "key": "ai.toolCall.result",
+                                    "value": {
+                                        "stringValue": "{\"orderId\":\"1042\",\"total\":2400}"
+                                    }
+                                }
+                            ],
+                            "status": {},
+                            "flags": 257
+                        },
+                        {
+                            "traceId": "ade5075e1bbc6b5149863fffaea2d9f9",
+                            "spanId": "e4f6617ac1920f19",
+                            "parentSpanId": "1c65ff7c1ea7b6bf",
+                            "name": "ai.generateText.doGenerate",
+                            "kind": 1,
+                            "startTimeUnixNano": "1798816343619000000",
+                            "endTimeUnixNano": "1798816343619174645",
+                            "attributes": [
+                                {
+                                    "key": "operation.name",
+                                    "value": {
+                                        "stringValue": "ai.generateText.doGenerate order-helper"
+                                    }
+                                },
+                                {
+                                    "key": "resource.name",
+                                    "value": {
+                                        "stringValue": "order-helper"
+                                    }
+                                },
+                                {
+                                    "key": "ai.operationId",
+                                    "value": {
+                                        "stringValue": "ai.generateText.doGenerate"
+                                    }
+                                },
+                                {
+                                    "key": "ai.telemetry.functionId",
+                                    "value": {
+                                        "stringValue": "order-helper"
+                                    }
+                                },
+                                {
+                                    "key": "ai.model.provider",
+                                    "value": {
+                                        "stringValue": "mock-provider"
+                                    }
+                                },
+                                {
+                                    "key": "ai.model.id",
+                                    "value": {
+                                        "stringValue": "demo-model"
+                                    }
+                                },
+                                {
+                                    "key": "ai.settings.maxRetries",
+                                    "value": {
+                                        "intValue": 2
+                                    }
+                                },
+                                {
+                                    "key": "ai.telemetry.metadata.userId",
+                                    "value": {
+                                        "stringValue": "u1"
+                                    }
+                                },
+                                {
+                                    "key": "ai.request.headers.user-agent",
+                                    "value": {
+                                        "stringValue": "ai/6.0.356"
+                                    }
+                                },
+                                {
+                                    "key": "ai.prompt.messages",
+                                    "value": {
+                                        "stringValue": "[{\"role\":\"system\",\"content\":\"Be kind.\"},{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"How much is order 1042?\"}]},{\"role\":\"assistant\",\"content\":[{\"type\":\"tool-call\",\"toolCallId\":\"c1\",\"toolName\":\"find_order\",\"input\":{\"orderId\":\"1042\"}}]},{\"role\":\"tool\",\"content\":[{\"type\":\"tool-result\",\"toolCallId\":\"c1\",\"toolName\":\"find_order\",\"output\":{\"type\":\"json\",\"value\":{\"orderId\":\"1042\",\"total\":2400}}}]}]"
+                                    }
+                                },
+                                {
+                                    "key": "ai.prompt.tools",
+                                    "value": {
+                                        "arrayValue": {
+                                            "values": [
+                                                {
+                                                    "stringValue": "{\"type\":\"function\",\"name\":\"find_order\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"orderId\":{\"type\":\"string\"}},\"required\":[\"orderId\"],\"additionalProperties\":false}}"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                {
+                                    "key": "ai.prompt.toolChoice",
+                                    "value": {
+                                        "stringValue": "{\"type\":\"auto\"}"
+                                    }
+                                },
+                                {
+                                    "key": "gen_ai.system",
+                                    "value": {
+                                        "stringValue": "mock-provider"
+                                    }
+                                },
+                                {
+                                    "key": "gen_ai.request.model",
+                                    "value": {
+                                        "stringValue": "demo-model"
+                                    }
+                                },
+                                {
+                                    "key": "ai.response.finishReason",
+                                    "value": {
+                                        "stringValue": "stop"
+                                    }
+                                },
+                                {
+                                    "key": "ai.response.text",
+                                    "value": {
+                                        "stringValue": "Order 1042 is ₹2,900."
+                                    }
+                                },
+                                {
+                                    "key": "ai.response.id",
+                                    "value": {
+                                        "stringValue": "aitxt-B0QDrnf0f3LXdAIt94Ns1Ac2"
+                                    }
+                                },
+                                {
+                                    "key": "ai.response.model",
+                                    "value": {
+                                        "stringValue": "demo-model"
+                                    }
+                                },
+                                {
+                                    "key": "ai.response.timestamp",
+                                    "value": {
+                                        "stringValue": "2027-01-01T15:12:23.619Z"
+                                    }
+                                },
+                                {
+                                    "key": "ai.usage.inputTokens",
+                                    "value": {
+                                        "intValue": 30
+                                    }
+                                },
+                                {
+                                    "key": "ai.usage.inputTokenDetails.noCacheTokens",
+                                    "value": {
+                                        "intValue": 30
+                                    }
+                                },
+                                {
+                                    "key": "ai.usage.outputTokens",
+                                    "value": {
+                                        "intValue": 9
+                                    }
+                                },
+                                {
+                                    "key": "ai.usage.outputTokenDetails.textTokens",
+                                    "value": {
+                                        "intValue": 9
+                                    }
+                                },
+                                {
+                                    "key": "ai.usage.totalTokens",
+                                    "value": {
+                                        "intValue": 39
+                                    }
+                                },
+                                {
+                                    "key": "gen_ai.response.finish_reasons",
+                                    "value": {
+                                        "arrayValue": {
+                                            "values": [
+                                                {
+                                                    "stringValue": "stop"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                },
+                                {
+                                    "key": "gen_ai.response.id",
+                                    "value": {
+                                        "stringValue": "aitxt-B0QDrnf0f3LXdAIt94Ns1Ac2"
+                                    }
+                                },
+                                {
+                                    "key": "gen_ai.response.model",
+                                    "value": {
+                                        "stringValue": "demo-model"
+                                    }
+                                },
+                                {
+                                    "key": "gen_ai.usage.input_tokens",
+                                    "value": {
+                                        "intValue": 30
+                                    }
+                                },
+                                {
+                                    "key": "gen_ai.usage.output_tokens",
+                                    "value": {
+                                        "intValue": 9
+                                    }
+                                }
+                            ],
+                            "status": {},
+                            "flags": 257
+                        },
+                        {
+                            "traceId": "ade5075e1bbc6b5149863fffaea2d9f9",
+                            "spanId": "1c65ff7c1ea7b6bf",
+                            "name": "ai.generateText",
+                            "kind": 1,
+                            "startTimeUnixNano": "1798816343609000000",
+                            "endTimeUnixNano": "1798816343619854148",
+                            "attributes": [
+                                {
+                                    "key": "operation.name",
+                                    "value": {
+                                        "stringValue": "ai.generateText order-helper"
+                                    }
+                                },
+                                {
+                                    "key": "resource.name",
+                                    "value": {
+                                        "stringValue": "order-helper"
+                                    }
+                                },
+                                {
+                                    "key": "ai.operationId",
+                                    "value": {
+                                        "stringValue": "ai.generateText"
+                                    }
+                                },
+                                {
+                                    "key": "ai.telemetry.functionId",
+                                    "value": {
+                                        "stringValue": "order-helper"
+                                    }
+                                },
+                                {
+                                    "key": "ai.model.provider",
+                                    "value": {
+                                        "stringValue": "mock-provider"
+                                    }
+                                },
+                                {
+                                    "key": "ai.model.id",
+                                    "value": {
+                                        "stringValue": "demo-model"
+                                    }
+                                },
+                                {
+                                    "key": "ai.settings.maxRetries",
+                                    "value": {
+                                        "intValue": 2
+                                    }
+                                },
+                                {
+                                    "key": "ai.telemetry.metadata.userId",
+                                    "value": {
+                                        "stringValue": "u1"
+                                    }
+                                },
+                                {
+                                    "key": "ai.request.headers.user-agent",
+                                    "value": {
+                                        "stringValue": "ai/6.0.356"
+                                    }
+                                },
+                                {
+                                    "key": "ai.prompt",
+                                    "value": {
+                                        "stringValue": "{\"system\":\"Be kind.\",\"prompt\":\"How much is order 1042?\"}"
+                                    }
+                                },
+                                {
+                                    "key": "ai.response.finishReason",
+                                    "value": {
+                                        "stringValue": "stop"
+                                    }
+                                },
+                                {
+                                    "key": "ai.response.text",
+                                    "value": {
+                                        "stringValue": "Order 1042 is ₹2,900."
+                                    }
+                                },
+                                {
+                                    "key": "ai.usage.inputTokens",
+                                    "value": {
+                                        "intValue": 60
+                                    }
+                                },
+                                {
+                                    "key": "ai.usage.inputTokenDetails.noCacheTokens",
+                                    "value": {
+                                        "intValue": 60
+                                    }
+                                },
+                                {
+                                    "key": "ai.usage.outputTokens",
+                                    "value": {
+                                        "intValue": 18
+                                    }
+                                },
+                                {
+                                    "key": "ai.usage.outputTokenDetails.textTokens",
+                                    "value": {
+                                        "intValue": 18
+                                    }
+                                },
+                                {
+                                    "key": "ai.usage.totalTokens",
+                                    "value": {
+                                        "intValue": 78
+                                    }
+                                }
+                            ],
+                            "status": {},
+                            "flags": 257
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

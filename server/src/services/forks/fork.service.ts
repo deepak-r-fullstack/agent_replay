@@ -6,6 +6,7 @@ import { Step, StepDoc } from "../../models/step.model";
 import { Workspace } from "../../models/workspace.model";
 import { prepareText } from "../../utils/text";
 import { withTimeout } from "../../utils/timeouts";
+import { refreshProblemCounts } from "../findings/findings.service";
 import { assertStorageRoom, releaseStorage } from "../ingest/storageQuota.service";
 import { ChatOptions, ChatRequest, ChatResult, completeChat, resolveModel, usesDemoProvider } from "../llm/llmClient";
 import { releaseForkSlot, reserveForkSlot } from "./forkQuota.service";
@@ -221,6 +222,7 @@ export async function forkRun(workspaceId: Types.ObjectId, runId: string, input:
       });
       forkId = fork._id;
       await Step.insertMany(planned.map((step) => ({ ...step, runId: fork._id, error: prepareText(step.error, MAX_STEP_ERROR_BYTES) })));
+      await refreshProblemCounts([fork._id]);
       return fork;
     } catch (err) {
       // Not everything was saved: remove what was, and give the storage room back.

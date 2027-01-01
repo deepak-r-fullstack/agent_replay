@@ -1,5 +1,5 @@
 import { apiClient } from "./apiClient";
-import { ApiEnvelope, AppSummary, AppWithKey, Check, CreateTestInput, ForkInput, SuiteRun, TestSummary, TestsPage, RunComparison, RunDetail, RunFilters, RunSummary, RunsPage, SessionUser, SignupInput, StepDetail } from "utils/types";
+import { ApiEnvelope, AppSummary, AppWithKey, Check, CreateTestInput, ForkInput, SuiteRun, TestSummary, TestsPage, RunComparison, RunDetail, RunFilters, RunFindings, RunSummary, RunsPage, SessionUser, SignupInput, StepDetail } from "utils/types";
 
 // Thin wrappers around each endpoint. They return the full envelope; screens read `data` (and `message` when they want it).
 
@@ -29,6 +29,7 @@ export const runService = {
     unwrap<RunsPage>(apiClient.get("/runs", { params: { ...filters, page } })),
   get: (id: string) => unwrap<RunDetail>(apiClient.get(`/runs/${id}`)),
   step: (id: string, index: number) => unwrap<StepDetail>(apiClient.get(`/runs/${id}/steps/${index}`)),
+  findings: (id: string) => unwrap<RunFindings>(apiClient.get(`/runs/${id}/findings`)),
   // A fork asks the AI model, and the server gives it up to 90 seconds, so this waits a little longer than that.
   fork: (id: string, input: ForkInput) => unwrap<{ run: RunSummary }>(apiClient.post(`/runs/${id}/fork`, input, { timeout: 100_000 })),
   compare: (forkId: string) => unwrap<RunComparison>(apiClient.get(`/runs/${forkId}/compare`)),

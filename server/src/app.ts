@@ -26,6 +26,7 @@ export function createApp() {
   // The SDK sends whole batches of steps, so the ingest address accepts bigger bodies than the rest of the API.
   // This runs first; the 100kb parser below skips a body that is already read.
   app.use("/api/ingest", express.json({ limit: INGEST_BODY_LIMIT }));
+  app.use("/api/ingest/otlp", express.raw({ type: "application/x-protobuf", limit: INGEST_BODY_LIMIT }));
   app.use(express.json({ limit: "100kb" }));
 
   app.use("/api", routes);

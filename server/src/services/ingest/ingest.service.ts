@@ -5,6 +5,7 @@ import { Run } from "../../models/run.model";
 import { Step } from "../../models/step.model";
 import { isDuplicateKeyError } from "../../utils/mongoErrors";
 import { prepareText } from "../../utils/text";
+import { refreshProblemCounts } from "../findings/findings.service";
 import { IngestBatch, IngestRun, IngestStep } from "./ingestSchemas";
 import { assertStorageRoom, releaseStorage } from "./storageQuota.service";
 
@@ -112,6 +113,7 @@ function buildStepUpsert(runId: Types.ObjectId, step: IngestStep, text: StepText
           durationMs: step.durationMs,
           error: text.error,
           startedAt: step.startedAt ?? now,
+          ...(step.spanId ? { spanId: step.spanId } : {}),
           ...(step.externalRef ? { externalRef: { system: step.externalRef.system, id: prepareText(step.externalRef.id, 1024).slice(0, EXTERNAL_REF_ID_MAX), url: step.externalRef.url } } : {}),
         },
       },
@@ -256,6 +258,7 @@ export async function ingestBatch(app: AppDoc, batch: IngestBatch): Promise<Inge
     }
 
     await refreshRunTotals([...runIdByExternalId.values()]);
+    await refreshProblemCounts([...runIdByExternalId.values()]);
     return { runs: updates.size, steps: batch.steps.length, newSteps: savedSteps };
   } catch (err) {
     // Nothing (or not everything) was saved, so the reserved room is given back.
