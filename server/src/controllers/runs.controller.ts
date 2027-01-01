@@ -6,7 +6,8 @@ import { successResponseWithData } from "../helpers/response";
 import { getRequestUser } from "../middlewares/auth.middleware";
 import { getComparison } from "../services/forks/compare.service";
 import { forkRun } from "../services/forks/fork.service";
-import { appNamesOf, getRunWithSteps, getStepDetail, listRuns, toRunSummary } from "../services/runs/runs.service";
+import { getRunFindings } from "../services/findings/findings.service";
+import { appNamesOf, getRunWithSteps, getStepDetail, listRuns, TO_CHECK, toRunSummary } from "../services/runs/runs.service";
 
 // Screen data for "Runs" and "Run replay". Everyone in the workspace may look, including viewers.
 
@@ -16,7 +17,7 @@ const dateOnly = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Dates look like 2026-1
 
 export const listRunsQuerySchema = z
   .object({
-    status: optional(z.enum(DISPLAY_STATUSES)),
+    status: optional(z.enum([...DISPLAY_STATUSES, TO_CHECK])),
     externalId: optional(z.string().trim().min(1).max(64)),
     appId: optional(z.string().regex(/^[a-f0-9]{24}$/i, "That app was not found.")),
     q: optional(z.string().trim().max(80)),
@@ -38,6 +39,14 @@ export async function getRunDetail(req: Request, res: Response) {
   const detail = await getRunWithSteps(user.workspaceId, req.params.id);
   if (!detail) throw new NotFoundError("That run was not found.");
   return successResponseWithData(res, "Run.", detail);
+}
+
+// "Did anything go wrong without an error?" Worked out from the recorded text each time; no AI is asked.
+export async function getFindings(req: Request, res: Response) {
+  const user = getRequestUser(res);
+  const result = await getRunFindings(user.workspaceId, req.params.id);
+  if (!result) throw new NotFoundError("That run was not found.");
+  return successResponseWithData(res, "Checked.", result);
 }
 
 export async function getStep(req: Request, res: Response) {

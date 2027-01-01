@@ -15,7 +15,8 @@
     "test": "npm test -w sdk && npm test -w server",
     "typecheck": "npm run typecheck -w sdk && npm run typecheck -w server && npm run typecheck -w client",
     "build": "npm run build -w sdk && npm run build -w server && npm run build -w client",
-    "check:landing": "npm run build -w client && node checks/landing.mjs"
+    "check:landing": "npm run build -w client && node checks/landing.mjs",
+    "check:hidden-mistakes": "npm run build && node checks/hidden-mistakes.mjs"
   },
   "devDependencies": {
     "concurrently": "^9.2.5",

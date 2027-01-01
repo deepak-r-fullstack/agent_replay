@@ -19,6 +19,10 @@ const runSchema = new Schema(
     // The time the SDK measured for the whole run. Until it arrives, the step times are added up instead.
     reportedDurationMs: { type: Number, default: 0 },
     stepCount: { type: Number, default: 0 },
+    // How many possible mistakes the checks found (see services/findings). Not set while the run is going, or on runs from before the checks.
+    problemCount: { type: Number },
+    // How many step numbers were given out to OpenTelemetry spans, which arrive without a number (see services/otlp).
+    spanStepsTaken: { type: Number },
     tags: { type: [String], default: [] },
     parentRunId: { type: Schema.Types.ObjectId, ref: "Run", default: null },
     forkedFromStepId: { type: Schema.Types.ObjectId, ref: "Step", default: null },
@@ -34,6 +38,7 @@ const runSchema = new Schema(
 runSchema.index({ workspaceId: 1, startedAt: -1 });
 runSchema.index({ workspaceId: 1, externalId: 1 });
 runSchema.index({ workspaceId: 1, status: 1 });
+runSchema.index({ workspaceId: 1, problemCount: 1 });
 // The fork tree.
 runSchema.index({ parentRunId: 1 });
 // One SDK run id per app. Runs the server makes itself (forks) have no externalId, so they are left out.

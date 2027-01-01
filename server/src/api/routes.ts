@@ -9,6 +9,7 @@ import { NotFoundError } from "../helpers/errors";
 import * as authController from "../controllers/auth.controller";
 import * as appsController from "../controllers/apps.controller";
 import * as ingestController from "../controllers/ingest.controller";
+import * as otlpController from "../controllers/otlp.controller";
 import * as runsController from "../controllers/runs.controller";
 import * as testsController from "../controllers/tests.controller";
 
@@ -88,6 +89,7 @@ router.post("/apps/:id/revoke-key", authenticateUser, authorizeRoles("owner", "d
 // ---------- people: runs and replay (everyone in the workspace may look) ----------
 router.get("/runs", authenticateUser, validateRequest(runsController.listRunsQuerySchema, "query"), asyncHandler(runsController.getRuns));
 router.get("/runs/:id", authenticateUser, asyncHandler(runsController.getRunDetail));
+router.get("/runs/:id/findings", authenticateUser, asyncHandler(runsController.getFindings));
 router.get("/runs/:id/steps/:index", authenticateUser, asyncHandler(runsController.getStep));
 router.get("/runs/:id/compare", authenticateUser, asyncHandler(runsController.getRunComparison));
 // Viewers can look at runs but cannot start forks.
@@ -123,6 +125,9 @@ router.post(
   validateRequest(ingestController.ingestBatchSchema),
   asyncHandler(ingestController.receiveBatch)
 );
+// The same, for apps that already use OpenTelemetry instead of our SDK.
+router.post("/ingest/otlp/v1/traces", ingestAddressLimiter, authenticateApp, ingestAppLimiter, asyncHandler(otlpController.receiveTraces));
+router.post("/ingest/otlp/v1/:signal", ingestAddressLimiter, otlpController.rejectOtherSignals);
 // An app asks whether one of its own runs has arrived (and links to a given AgentGuard action). Never returns run text.
 router.get(
   "/ingest/runs/:externalId",

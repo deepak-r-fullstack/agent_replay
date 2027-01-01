@@ -8,16 +8,19 @@ import { getErrorMessage } from "utils/services/api_services/apiClient";
 import { formatCost, formatDuration, plural, STATUS_META, timeAgo } from "utils/helper_functions/format";
 import { DisplayStatus, RunFilters, RunSummary } from "utils/types";
 
-const STATUS_OPTIONS: Array<{ value: DisplayStatus | ""; label: string }> = [
+const STATUS_OPTIONS: Array<{ value: DisplayStatus | "check" | ""; label: string }> = [
   { value: "", label: "Any status" },
   { value: "ok", label: "Done" },
   { value: "failed", label: "Failed" },
   { value: "running", label: "Still running" },
   { value: "unfinished", label: "Unfinished" },
+  { value: "check", label: "Worth checking" },
 ];
 
 // What each status means, for the "?" next to the Status filter.
-const STATUS_EXPLAINED = (["ok", "failed", "running", "unfinished"] as const).map((status) => `${STATUS_META[status].label}: ${STATUS_META[status].hint}`).join("\n");
+const STATUS_EXPLAINED = (["ok", "failed", "running", "unfinished"] as const).map((status) => `${STATUS_META[status].label}: ${STATUS_META[status].hint}`)
+  .concat("Worth checking: nothing failed, but something in the run does not add up. Open it to see what.")
+  .join("\n");
 
 // The same grid for the header and every row, so the columns line up on wide screens.
 const ROW_GRID = "md:grid md:grid-cols-[minmax(0,2.4fr)_100px_minmax(0,1.2fr)_64px_84px_84px_96px] md:items-center md:gap-x-4";
@@ -31,6 +34,7 @@ const RunRow = ({ run, backTo }: { run: RunSummary; backTo: string }) => {
           <span className="flex min-w-0 items-center gap-2">
             <span className="truncate font-medium">{run.name}</span>
             {run.parentRunId && <DisplayBadge label="Fork" />}
+            {run.problemCount > 0 && <DisplayBadge label="Worth checking" tone="waiting" />}
           </span>
           {who && <span className="block truncate text-sm text-ink-soft">{who}</span>}
         </span>
@@ -77,7 +81,7 @@ export const RunsScreen = () => {
   const filters: RunFilters = {
     externalId: params.get("externalId") || undefined,
     q: params.get("q") || undefined,
-    status: (params.get("status") as DisplayStatus | null) || undefined,
+    status: (params.get("status") as RunFilters["status"] | null) || undefined,
     appId: params.get("appId") || undefined,
     from: params.get("from") || undefined,
     to: params.get("to") || undefined,

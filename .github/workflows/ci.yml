@@ -26,7 +26,9 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Check the landing page on desktop and phone
         run: node checks/landing.mjs
-      # Kept on every run, so the landing page can be looked at on desktop and phone.
+      - name: Check the hidden-mistake demo and an OpenTelemetry run on desktop and phone
+        run: node checks/hidden-mistakes.mjs
+      # Kept on every run, so the screens can be looked at on desktop and phone.
       - name: Save browser evidence
         if: always()
         uses: actions/upload-artifact@v4

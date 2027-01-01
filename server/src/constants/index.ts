@@ -50,6 +50,8 @@ export const MAX_STEP_TEXT_BYTES = 32 * 1024; // input and output of one step
 export const MAX_STEP_ERROR_BYTES = 4 * 1024;
 export const INGEST_BODY_LIMIT = "4mb"; // the rest of the API keeps its small 100kb limit
 export const UNTITLED_RUN_NAME = "Untitled run";
+// The check for hidden mistakes reads the text of this many steps, so one huge run cannot fill the memory.
+export const MAX_CHECKED_STEPS = 200;
 
 // Storage limits per workspace. The free Atlas cluster holds 512 MB in total and is shared with AgentGuard,
 // so no single workspace may fill it. Counted in bytes of NEW step text (name + input + output + error).

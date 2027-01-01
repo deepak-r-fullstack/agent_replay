@@ -65,6 +65,7 @@ export interface RunSummary {
   costUsd: number;
   durationMs: number;
   stepCount: number;
+  problemCount: number; // possible mistakes the checks found; 0 also means "not checked yet"
   tags: string[];
   appId: string;
   appName: string;
@@ -72,6 +73,21 @@ export interface RunSummary {
   lastActivityAt: string;
   parentRunId: string | null;
   forkedFromStepId: string | null;
+}
+
+// Something in a run that may be a mistake although no step failed. Found by plain rules, not by AI.
+export interface Finding {
+  kind: string;
+  level: "problem" | "check" | "note";
+  stepIndex: number;
+  title: string;
+  detail: string;
+  laterSteps: number[]; // steps after it that carried the same mistake on
+}
+
+export interface RunFindings {
+  findings: Finding[];
+  checkedSteps: number;
 }
 
 export interface RunsPage {
@@ -84,7 +100,7 @@ export interface RunsPage {
 export interface RunFilters {
   externalId?: string;
   q?: string;
-  status?: DisplayStatus;
+  status?: DisplayStatus | "check"; // "check": runs with possible mistakes
   appId?: string;
   from?: string;
   to?: string;

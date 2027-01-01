@@ -2,12 +2,13 @@ import { KeyboardEvent, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { AlertTriangle, ArrowLeft, Bot, CircleDot, ExternalLink, GitCompare, GitFork, Hourglass, Search, ShieldCheck, Wrench } from "lucide-react";
 import { DisplayButton, DisplayError, DisplayLoading, DisplayStatusBadge, DisplayTip } from "components/display_components";
-import { useRun } from "utils/hooks/useAgentReplayQueries";
+import { useFindings, useRun } from "utils/hooks/useAgentReplayQueries";
 import { getErrorMessage } from "utils/services/api_services/apiClient";
 import { formatCost, formatDuration, formatTokens, plural, safeLink, STEP_ORIGIN_META, STEP_TYPE_META, timeAgo } from "utils/helper_functions/format";
 import { useAuthStore } from "utils/store/authStore";
 import { StepOutline, StepType } from "utils/types";
 import { SaveAsTestDialog } from "screens/tests_screen/SaveAsTestDialog";
+import { FindingsPanel } from "./FindingsPanel";
 import { ForkPanel } from "./ForkPanel";
 import { StepDetailPanel } from "./StepDetailPanel";
 
@@ -20,7 +21,7 @@ const RunFact = ({ label, value, hint }: { label: string; value: string; hint?: 
   </div>
 );
 
-const TimelineItem = ({ step, selected, onSelect }: { step: StepOutline; selected: boolean; onSelect: () => void }) => {
+const TimelineItem = ({ step, selected, worthChecking, onSelect }: { step: StepOutline; selected: boolean; worthChecking: boolean; onSelect: () => void }) => {
   const Icon = STEP_ICON[step.type];
   const meta = STEP_TYPE_META[step.type];
   // In a fork, steps that were asked again or did not really run say so (the details explain what that means).
@@ -57,6 +58,7 @@ const TimelineItem = ({ step, selected, onSelect }: { step: StepOutline; selecte
           <span className="mt-0.5 block text-xs text-ink-soft">{facts.join(" · ")}</span>
         </span>
         {step.failed && <span className="shrink-0 rounded-full bg-refused px-2 py-0.5 text-xs font-semibold text-white">Failed</span>}
+        {!step.failed && worthChecking && <span className="shrink-0 rounded-full bg-waiting-tint px-2 py-0.5 text-xs font-semibold text-waiting">Check</span>}
       </button>
     </li>
   );
@@ -68,6 +70,7 @@ export const RunReplayScreen = () => {
   const location = useLocation();
   const backTo = (location.state as { backTo?: string } | null)?.backTo || "/runs";
   const { data, isLoading, error, refetch } = useRun(id);
+  const findings = useFindings(id, Boolean(data) && data?.run.displayStatus !== "running");
   const [chosen, setChosen] = useState<number | null>(null);
   const [forkingFrom, setForkingFrom] = useState<number | null>(null);
   const [savingTestFor, setSavingTestFor] = useState<number | null>(null);
@@ -98,6 +101,8 @@ export const RunReplayScreen = () => {
   const failedSteps = steps.filter((step) => step.failed);
   // Open on the first failed step if there is one, so the problem is the first thing you see.
   const selected = chosen !== null && steps.some((step) => step.index === chosen) ? chosen : (failedSteps[0] ?? steps[0])?.index ?? null;
+
+  const worthChecking = new Set((findings.data?.findings ?? []).filter((finding) => finding.level !== "note").map((finding) => finding.stepIndex));
 
   const select = (index: number, scroll = true) => {
     setChosen(index);
@@ -207,6 +212,23 @@ export const RunReplayScreen = () => {
         </div>
       )}
 
+      {findings.data && steps.length > 0 && (
+        <FindingsPanel
+          result={findings.data}
+          steps={steps}
+          isFork={Boolean(run.parentRunId)}
+          onShow={(index) => select(index)}
+          onTryFix={
+            canFork
+              ? (index) => {
+                  select(index);
+                  setForkingFrom(index);
+                }
+              : undefined
+          }
+        />
+      )}
+
       {run.displayStatus === "unfinished" && (
         <p className="mb-4 flex items-center gap-2 rounded-lg border border-waiting/30 bg-waiting-tint px-4 py-3 text-waiting" role="status">
           <Hourglass className="h-4 w-4 shrink-0" aria-hidden />
@@ -228,7 +250,7 @@ export const RunReplayScreen = () => {
           <section aria-label="Steps" className="rounded-lg border border-line bg-sheet p-2">
             <ol className="flex flex-col gap-1" onKeyDown={onKeyDown}>
               {steps.map((step) => (
-                <TimelineItem key={step.index} step={step} selected={step.index === selected} onSelect={() => select(step.index)} />
+                <TimelineItem key={step.index} step={step} selected={step.index === selected} worthChecking={worthChecking.has(step.index)} onSelect={() => select(step.index)} />
               ))}
             </ol>
           </section>
